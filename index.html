@@ -1,111 +1,267 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101526"><title>ASTRA GARDEN - 星蝕の遺跡</title>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a27">
+<title>ASTRA GARDEN - FRONTIER</title>
 <style>
-:root{color-scheme:dark;--ink:#edf2ff;--muted:#aab5cf;--gold:#f7d78a;--panel:#111a2cdd;--line:#ffffff24}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b1020;color:var(--ink);font-family:system-ui,-apple-system,sans-serif;touch-action:none}
-#game{height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#293650,#0b1020 70%)}
-header{height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 15px;border-bottom:1px solid var(--line);background:#090f1dcc;gap:8px}
-.logo{font-weight:900;letter-spacing:.12em;font-size:14px}.logo small{display:block;font-size:9px;letter-spacing:.25em;color:#9eacc9;font-weight:500}
-.hud{display:flex;gap:7px;align-items:center;font-size:12px}.pill{border:1px solid var(--line);background:#ffffff0c;padding:6px 9px;border-radius:20px;white-space:nowrap}
-main{flex:1;min-height:0;position:relative;padding:9px;display:flex;gap:9px}
-#stage{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;border:1px solid #ffffff24;border-radius:18px;background:#17283a;box-shadow:0 20px 65px #0008}
+:root{color-scheme:dark;--ink:#f3f5e9;--muted:#b8c7b5;--gold:#f4d58a;--panel:#14251feF;--line:#ffffff25}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a20;color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;touch-action:none}
+#app{height:100%;display:flex;flex-direction:column;background:linear-gradient(#1b3034,#101a20)}
+header{height:54px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px;background:#0c1718eF;border-bottom:1px solid var(--line);z-index:3}
+.brand{font-size:14px;font-weight:950;letter-spacing:.14em}.brand small{display:block;font-size:9px;color:#a8c4a7;letter-spacing:.22em;font-weight:600}
+.stats{display:flex;gap:6px;align-items:center;font-size:11px}.chip{background:#ffffff0d;border:1px solid var(--line);padding:6px 9px;border-radius:20px;white-space:nowrap}
+main{flex:1;min-height:0;display:flex;gap:9px;padding:9px}
+#world{position:relative;flex:1;min-width:0;min-height:0;border:1px solid #ffffff2b;border-radius:17px;overflow:hidden;background:#294a43;box-shadow:0 16px 50px #0008}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#topHud{position:absolute;left:13px;right:13px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
-.hudbox{background:#091322c9;border:1px solid #ffffff24;border-radius:12px;padding:8px 10px;backdrop-filter:blur(8px);font-size:11px;box-shadow:0 4px 16px #0004}
-.bar{width:150px;height:7px;border-radius:10px;background:#ffffff20;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#e66e87,#ffb4a1)}
-#xpbar{background:linear-gradient(90deg,#7b9fff,#b9a2ff)}
-#bossbar{position:absolute;left:20%;right:20%;bottom:15px;text-align:center;display:none;pointer-events:none}
-#bossbar .bar{width:100%;height:10px;margin-top:5px}
-#toast{position:absolute;left:50%;top:26%;transform:translate(-50%,-50%);background:#0b1425eF;border:1px solid #ffffff35;border-radius:14px;padding:12px 17px;font-size:13px;text-align:center;opacity:0;transition:opacity .2s;pointer-events:none;white-space:pre-line;box-shadow:0 10px 40px #0008}
-#toast.show{opacity:1}
-#side{width:235px;flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:0 8px 28px #0003}
-.card h2{font-size:13px;margin:0 0 8px;letter-spacing:.08em}
-#mission{font-size:11px;color:var(--muted);line-height:1.6}
-#upgrades{flex:1;min-height:0;overflow:auto}
-.upgrade{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:9px 0;border-bottom:1px solid #ffffff16}
-.upgrade:last-child{border:0}.upgrade b{font-size:11px}.upgrade small{display:block;color:var(--muted);font-size:9px;margin-top:3px;line-height:1.4}
-button{font:inherit;color:inherit;border:1px solid #ffffff30;background:#ffffff10;border-radius:10px;padding:8px 10px;cursor:pointer}
-button:active{transform:scale(.96)}button:disabled{opacity:.35}
-.upgrade button{font-size:10px;white-space:nowrap}
-#actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-#actions button{font-size:11px}
-#mobile{display:none;position:absolute;bottom:13px;left:13px;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:4px}
-#mobile button{padding:0;background:#0a1429d9;border-color:#ffffff55;font-size:17px;backdrop-filter:blur(6px)}
-#fightButtons{display:none;position:absolute;bottom:15px;right:15px;gap:8px}
-#fightButtons button{width:58px;height:58px;border-radius:50%;background:#152543dd;border:1px solid #ffffff66;font-weight:800;box-shadow:0 5px 18px #0006}
-#fightButtons #attack{background:#a34b64dd}#fightButtons #dash{background:#416aaadd}
-#overlay{position:fixed;inset:0;z-index:10;background:#070b17cf;display:none;align-items:center;justify-content:center;padding:18px}
-#overlay.show{display:flex}.dialog{width:min(440px,100%);background:linear-gradient(145deg,#1c2a45,#11192b);border:1px solid #ffffff35;border-radius:20px;padding:23px;box-shadow:0 25px 90px #000b}
-.dialog h1{font-size:25px;letter-spacing:.08em;margin:0 0 4px}.dialog .sub{color:#b9c9e7;font-size:10px;letter-spacing:.22em}.dialog p{font-size:12px;color:#bdc9df;line-height:1.8}.dialog button{background:#d4b878;color:#172033;border:0;font-weight:800;padding:11px 18px}
-.dialog .row{display:flex;justify-content:space-between;gap:10px;margin-top:14px;align-items:center}
-footer{height:25px;flex:none;padding:0 14px;display:flex;align-items:center;justify-content:space-between;color:#8795b2;font-size:9px}
-@media(pointer:coarse){#mobile{display:grid}#fightButtons{display:flex}}\n@media(max-width:760px){header{height:49px;padding:0 8px}.logo{font-size:11px}.hud{gap:3px}.pill{font-size:10px;padding:5px 6px}main{padding:5px;gap:0}#side{display:none}.hudbox{font-size:10px;padding:7px}.bar{width:105px}#mobile{display:grid}#fightButtons{display:flex}#topHud{left:8px;right:8px;top:8px}footer{height:20px}}
-</style></head><body><div id="game">
-<header><div class="logo">✦ ASTRA GARDEN<small>星蝕の遺跡 · SURVIVAL RPG</small></div><div class="hud"><div class="pill">WAVE <b id="wave">1</b></div><div class="pill">✧ <b id="coins">0</b></div><div class="pill">BEST <b id="best">1</b></div></div></header>
-<main><section id="stage"><canvas id="world"></canvas>
-<div id="topHud"><div class="hudbox"><b id="heroName">星渡り Lv.1</b><div class="bar"><i id="hpbar"></i></div><small id="hptext">100 / 100 HP</small></div><div class="hudbox" style="text-align:right"><b id="waveText">遺跡の入口</b><div class="bar"><i id="xpbar"></i></div><small id="xptext">EXP 0 / 25</small></div></div>
-<div id="bossbar"><small id="bossname">守護者</small><div class="bar"><i id="bosshp"></i></div></div>
-<div id="mobile"><span></span><button data-dir="up">↑</button><span></span><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div>
-<div id="fightButtons"><button id="dash">DASH</button><button id="attack">ATTACK</button></div><div id="toast"></div></section>
-<aside id="side"><div class="card"><h2>探索状況</h2><div id="mission">遺跡に潜む魔物を倒して、星核を集めよう。</div></div><div class="card" id="upgrades"><h2>星の加護</h2><div id="upgradeList"></div></div><div class="card"><h2>操作</h2><div id="actions"><button id="heal">✚ 回復薬 (3)</button><button id="save">記録する</button></div><p style="font-size:9px;color:#aab5cf;line-height:1.5;margin:8px 0 0">移動: WASD / 矢印　攻撃: J / クリック　回避: Space / Shift</p></div></aside>
-</main><footer><span>軽量Canvas描画 · 外部画像・ライブラリ不使用</span><span id="status">自動セーブ有効</span></footer></div>
-<div id="overlay" class="show"><div class="dialog"><div class="sub">A NEW STAR AWAKENS</div><h1 id="ovTitle">ASTRA GARDEN</h1><p id="ovText">星蝕に侵された古代遺跡。魔物を倒し、星核を集め、深層に眠る守護者を撃破せよ。<br>敵を倒すと経験値と星貨を獲得。レベルアップ時は能力を強化できる。</p><div class="row"><span id="ovMeta" style="font-size:10px;color:#aab5cf">WASD / 矢印で移動 · Jで攻撃 · Spaceで回避</span><button id="start">探索開始</button></div></div></div>
+#overlay{position:absolute;inset:0;pointer-events:none}
+#worldInfo{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;gap:5px}
+.glass{background:#0b1b19c9;border:1px solid #ffffff24;border-radius:11px;padding:8px 10px;backdrop-filter:blur(8px);font-size:11px;box-shadow:0 4px 18px #0003}
+#hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#0b1b19d9;border:1px solid #ffffff30;border-radius:20px;padding:8px 13px;font-size:11px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
+#toast{position:absolute;top:18%;left:50%;transform:translate(-50%,-8px);opacity:0;transition:.2s;background:#15291feF;border:1px solid #e5d39b88;border-radius:12px;padding:9px 14px;font-size:12px;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#side{width:245px;flex:none;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px;box-shadow:0 8px 24px #0003}
+.panel h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;color:#f4d58a}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);padding:3px 0}.row b{color:#fff;font-weight:750}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{font:inherit;color:var(--ink);border:1px solid #ffffff2b;background:#ffffff0d;border-radius:10px;padding:9px 8px;cursor:pointer;font-size:11px;font-weight:700}
+button:active{transform:scale(.97);background:#ffffff20}
+button.primary{background:#b38d4a33;border-color:#e6c47b88;color:#ffe5a6}
+button.selected{background:#c6a65a44;border-color:#f2d58b}
+button:disabled{opacity:.35}
+#buildList{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.buildBtn{min-height:57px;text-align:left;line-height:1.45}
+.buildBtn small{display:block;color:#b9c7b2;font-size:9px;font-weight:500}
+#touch{display:none;position:absolute;left:12px;right:12px;bottom:48px;justify-content:space-between;align-items:end;pointer-events:none}
+#pad{width:124px;height:124px;position:relative;pointer-events:auto;touch-action:none}
+.padkey{position:absolute;width:40px;height:40px;border-radius:12px;background:#10221dcc;border:1px solid #ffffff55;display:grid;place-items:center;font-size:17px;user-select:none}
+#up{left:42px;top:0}#down{left:42px;bottom:0}#left{left:0;top:42px}#right{right:0;top:42px}
+#touchActions{display:flex;gap:9px;pointer-events:auto;align-items:end}
+.round{width:62px;height:62px;border-radius:50%;background:#14251fe8;border:1px solid #ffffff66;display:grid;place-items:center;font-size:11px}
+#mobileHint{display:none}
+@media(pointer:coarse){#touch{display:flex}#hint{bottom:180px}#mobileHint{display:block}}
+@media(max-width:760px){header{height:48px;padding:0 8px}.brand{font-size:11px}.brand small{font-size:8px}.stats{font-size:9px;gap:4px}.chip{padding:5px 6px}main{padding:5px;gap:5px}#side{width:185px}.panel{padding:8px}.panel h3{font-size:11px}.row{font-size:10px}button{font-size:10px;padding:8px 5px}}
+@media(max-width:560px){#side{position:absolute;z-index:4;right:10px;top:60px;width:164px;max-height:40%;background:transparent;overflow:auto;pointer-events:auto}#side .panel{background:#10221fe8;backdrop-filter:blur(8px)}#side .panel:nth-child(2){display:none}#side .panel h3{margin-bottom:5px}#buildList{grid-template-columns:1fr 1fr}#worldInfo{top:8px;left:8px}#hint{font-size:10px;bottom:176px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="brand">ASTRA GARDEN <small>FRONTIER · BUILD YOUR WORLD</small></div>
+ <div class="stats"><span class="chip" id="day">DAY 1</span><span class="chip" id="weather">☀ 晴れ</span><span class="chip" id="saveState">● 保存済み</span></div>
+</header>
+<main>
+ <section id="world">
+  <canvas id="c"></canvas>
+  <div id="overlay">
+   <div id="worldInfo">
+    <div class="glass" id="where">🌿 緑の辺境</div>
+    <div class="glass" id="clock">08:00</div>
+   </div>
+   <div id="toast"></div>
+   <div id="hint">木や岩の近くで「採集」／建築メニューから建物を選んで地面をタップ</div>
+   <div id="touch">
+    <div id="pad"><div class="padkey" id="up">▲</div><div class="padkey" id="down">▼</div><div class="padkey" id="left">◀</div><div class="padkey" id="right">▶</div></div>
+    <div id="touchActions"><button class="round" id="gatherTouch">採集</button><button class="round" id="buildTouch">建築</button></div>
+   </div>
+  </div>
+ </section>
+ <aside id="side">
+  <div class="panel">
+   <h3>冒険者ステータス</h3>
+   <div class="row"><span>名前</span><b>開拓者</b></div>
+   <div class="row"><span>レベル</span><b id="level">1</b></div>
+   <div class="row"><span>経験値</span><b id="xp">0 / 30</b></div>
+   <div class="row"><span>体力</span><b id="hp">100 / 100</b></div>
+   <div class="row"><span>移動</span><b>WASD / 矢印</b></div>
+   <div class="row"><span>操作</span><b>タップでもOK</b></div>
+  </div>
+  <div class="panel">
+   <h3>バックパック</h3>
+   <div class="row"><span>🪵 木材</span><b id="wood">0</b></div>
+   <div class="row"><span>🪨 石材</span><b id="stone">0</b></div>
+   <div class="row"><span>🌾 草花</span><b id="fiber">0</b></div>
+   <div class="row"><span>🍎 木の実</span><b id="berry">0</b></div>
+   <div class="row"><span>🪙 コイン</span><b id="coin">0</b></div>
+  </div>
+  <div class="panel">
+   <h3>建築メニュー</h3>
+   <div id="buildList">
+    <button class="buildBtn" data-build="cabin">🏡 小さな家<small>木材 12 · 石 4</small></button>
+    <button class="buildBtn" data-build="camp">🔥 たき火<small>木材 5 · 石 3</small></button>
+    <button class="buildBtn" data-build="farm">🌱 畑<small>木材 3 · 草花 4</small></button>
+    <button class="buildBtn" data-build="wall">🪵 木の柵<small>木材 2</small></button>
+    <button class="buildBtn" data-build="tower">🗼 見張り台<small>木材 10 · 石 8</small></button>
+    <button class="buildBtn" data-build="lamp">🏮 ランプ<small>木材 2 · 石 1</small></button>
+   </div>
+   <div class="row" style="margin-top:7px"><span>選択中</span><b id="selectedBuild">なし</b></div>
+   <button id="cancelBuild" style="width:100%;margin-top:6px">建築モード解除</button>
+  </div>
+  <div class="panel">
+   <h3>開拓メモ</h3>
+   <div class="row"><span>建築した数</span><b id="builtCount">0</b></div>
+   <div class="row"><span>採集した数</span><b id="gatherCount">0</b></div>
+   <div class="row"><span>発見した土地</span><b id="explored">0%</b></div>
+   <div class="actions" style="margin-top:7px">
+    <button id="save" class="primary">セーブ</button><button id="export">データ出力</button>
+    <button id="newDay">翌朝まで休む</button><button id="reset">最初から</button>
+   </div>
+  </div>
+ </aside>
+</main>
+</div>
 <script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id),cv=$('world'),ctx=cv.getContext('2d',{alpha:false});
-const KEY='astra_garden_rpg_v2',oldKey='astra_garden_save_v1';
-const S={x:0,y:0,hp:100,maxHp:100,atk:18,spd:190,level:1,xp:0,coins:0,wave:1,best:1,kills:0,damage:0,crit:0,potions:3,shards:0,weapon:0,armor:0,claimed:[],time:0};
-let enemies=[],orbs=[],particles=[],decor=[],keys={},pointer={x:0,y:0,down:false},last=0,elapsed=0,spawnLeft=0,spawned=0,waveTotal=5,boss=null,mode='title',toastTimer=0,shake=0,attackCd=0,dashCd=0,invul=0,cam={x:0,y:0},vw=800,vh=600,dpr=1;
-const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.assign(S,d);return true}let old=JSON.parse(localStorage.getItem(oldKey)||'null');if(old){S.coins=Math.floor((old.shards||0)*.5+(old.petals||0)*2+(old.crystals||0)*5);S.level=Math.max(1,old.level||1);S.best=1;return true}}catch(e){}return false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));$('status').textContent='保存済み · '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});return true}catch(e){$('status').textContent='保存失敗';return false}}
-function toast(t){let el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1400)}
-function resize(){let r=cv.getBoundingClientRect();dpr=Math.min(1.5,devicePixelRatio||1);cv.width=Math.max(1,r.width*dpr);cv.height=Math.max(1,r.height*dpr);vw=r.width;vh=r.height;ctx.setTransform(dpr,0,0,dpr,0,0)}
-new ResizeObserver(resize).observe(cv);addEventListener('resize',resize);resize();
-function makeDecor(){decor=[];for(let i=0;i<150;i++)decor.push({x:rand(-1100,1100),y:rand(-900,900),r:rand(2,7),type:Math.random()<.68?'grass':'stone',rot:rand(0,6.28)})}
-makeDecor();
-function spawnEnemy(type){let a=rand(0,6.28),r=rand(310,440),e={x:S.x+Math.cos(a)*r,y:S.y+Math.sin(a)*r,type,hp:20+S.wave*7,max:20+S.wave*7,spd:rand(44,68)+S.wave*1.7,atk:8+S.wave*1.4,r:13,cd:rand(.2,1),flash:0};if(type==='brute'){e.hp*=2.6;e.max=e.hp;e.spd*=.62;e.r=21;e.atk*=1.5}if(type==='wisp'){e.hp*=.7;e.max=e.hp;e.spd*=1.5;e.r=10;e.atk*=.8}if(type==='boss'){e.hp=320+S.wave*38;e.max=e.hp;e.spd=57;e.r=34;e.atk=20+S.wave*2;boss=e}enemies.push(e)}
-function beginWave(){mode='play';spawned=0;waveTotal=5+Math.floor(S.wave*1.65);spawnLeft=0;enemies=[];boss=null;$('bossbar').style.display='none';$('waveText').textContent=S.wave%5===0?'守護者の間':'遺跡 第'+S.wave層;toast(S.wave%5===0?'WARNING  守護者が現れた':'WAVE '+S.wave+'  魔物接近');if(S.wave%5===0){spawnEnemy('boss');spawned=waveTotal}}
-function nextWave(){S.wave++;S.best=Math.max(S.best,S.wave);S.hp=Math.min(S.maxHp,S.hp+Math.ceil(S.maxHp*.25));S.coins+=8+S.wave*2;save();beginWave();updateUI()}
-function addFx(x,y,color,n=8){for(let i=0;i<n;i++)particles.push({x,y,vx:rand(-130,130),vy:rand(-130,130),life:rand(.22,.55),max:.55,color,r:rand(2,4)})}
-function drop(e){let value=e.type==='boss'?30:e.type==='brute'?5:2;S.coins+=value;S.kills++;S.xp+=e.type==='boss'?55:9+S.wave;addFx(e.x,e.y,e.type==='boss'?'#f7d78a':'#9bdcff',e.type==='boss'?28:10);orbs.push({x:e.x,y:e.y,value,life:12});while(S.xp>=needXP()){S.xp-=needXP();S.level++;S.maxHp+=8;S.hp=Math.min(S.maxHp,S.hp+30);S.atk+=2;toast('LEVEL UP!  Lv.'+S.level+'\n攻撃力と最大HPが上昇');}if(e.type==='boss'){boss=null;S.shards+=1;toast('守護者撃破！ 星核を獲得');}updateUI();save()}
-function needXP(){return 25+(S.level-1)*13}
-function attack(){if(mode!=='play'||attackCd>0)return;attackCd=.34;let target=null,best=112;for(let e of enemies){let d=dist(S,e);if(d<best){best=d;target=e}}if(!target){addFx(S.x,S.y,'#a9caff',3);return}let crit=Math.random()<.1+S.crit*.04,damage=S.atk*(crit?2:1);target.hp-=damage;target.flash=.12;S.damage+=damage;shake=crit?5:2;addFx(target.x,target.y,crit?'#ffe39a':'#c8e8ff',crit?12:7);if(target.hp<=0){enemies.splice(enemies.indexOf(target),1);drop(target)}}
-function dash(){if(mode!=='play'||dashCd>0)return;let dx=0,dy=0;if(keys.ArrowLeft||keys.a||keys.A)dx--;if(keys.ArrowRight||keys.d||keys.D)dx++;if(keys.ArrowUp||keys.w||keys.W)dy--;if(keys.ArrowDown||keys.s||keys.S)dy++;if(!dx&&!dy){let e=enemies.sort((a,b)=>dist(S,a)-dist(S,b))[0];if(e){dx=S.x-e.x;dy=S.y-e.y}}let l=Math.hypot(dx,dy)||1;S.x+=dx/l*145;S.y+=dy/l*145;dashCd=2.5;invul=.35;addFx(S.x,S.y,'#8edcff',18)}
-function hurt(e){if(invul>0)return;S.hp-=e.atk;invul=.55;shake=9;addFx(S.x,S.y,'#ff758e',12);if(S.hp<=0){S.hp=0;mode='dead';$('ovTitle').textContent='旅はここで終わった';$('ovText').textContent='到達 WAVE '+S.wave+' / 撃破 '+S.kills+'体 / 与ダメージ '+Math.floor(S.damage)+'。星貨と最高到達記録は保存される。';$('ovMeta').textContent='再挑戦して記録を更新しよう';$('start').textContent='再挑戦';$('overlay').classList.add('show');save()}updateUI()}
-function move(dt){let dx=0,dy=0;if(keys.ArrowLeft||keys.a||keys.A)dx--;if(keys.ArrowRight||keys.d||keys.D)dx++;if(keys.ArrowUp||keys.w||keys.W)dy--;if(keys.ArrowDown||keys.s||keys.S)dy++;let l=Math.hypot(dx,dy)||1;if(dx||dy){S.x+=dx/l*S.spd*dt;S.y+=dy/l*S.spd*dt}}
-function update(dt){elapsed+=dt;attackCd=Math.max(0,attackCd-dt);dashCd=Math.max(0,dashCd-dt);invul=Math.max(0,invul-dt);shake=Math.max(0,shake-dt*25);if(mode!=='play')return;move(dt);
-if(S.wave%5!==0&&spawned<waveTotal){spawnLeft-=dt;if(spawnLeft<=0){spawnEnemy(Math.random()<.2?'brute':Math.random()<.35?'wisp':'slime');spawned++;spawnLeft=Math.max(.35,1.35-S.wave*.025)}}
-for(let i=enemies.length-1;i>=0;i--){let e=enemies[i];e.flash=Math.max(0,e.flash-dt);let d=dist(S,e);if(d>e.r+15){e.x+=(S.x-e.x)/d*e.spd*dt;e.y+=(S.y-e.y)/d*e.spd*dt}else{e.cd-=dt;if(e.cd<=0){hurt(e);e.cd=.85}}}
-for(let i=orbs.length-1;i>=0;i--){let o=orbs[i],d=dist(S,o);o.life-=dt;if(d<125){o.x+=(S.x-o.x)/Math.max(1,d)*250*dt;o.y+=(S.y-o.y)/Math.max(1,d)*250*dt}if(d<18){S.coins+=o.value;orbs.splice(i,1)}else if(o.life<=0)orbs.splice(i,1)}
-for(let i=particles.length-1;i>=0;i--){let p=particles[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.96;p.vy*=.96;if(p.life<=0)particles.splice(i,1)}
-if(S.wave%5===0&&boss){$('bossbar').style.display='block';$('bosshp').style.width=(boss.hp/boss.max*100)+'%';$('bossname').textContent='星喰らい · '+Math.ceil(boss.hp)+' HP'}
-else if(spawned>=waveTotal&&enemies.length===0){mode='clear';$('ovTitle').textContent='WAVE CLEAR';$('ovText').textContent='遺跡の魔物を退けた。回復し、星貨を受け取った。次の階層では敵が強くなる。';$('ovMeta').textContent='HP回復 + 次のWAVEへ';$('start').textContent='次の階層へ';$('overlay').classList.add('show')}
-cam.x+=(S.x-cam.x)*Math.min(1,dt*5);cam.y+=(S.y-cam.y)*Math.min(1,dt*5);
-if(elapsed%8<dt)save();updateUI(false)}
-function draw(){let ox=shake?rand(-shake,shake):0,oy=shake?rand(-shake,shake):0;ctx.save();ctx.translate(ox,oy);let g=ctx.createLinearGradient(0,0,vw,vh);g.addColorStop(0,'#243c43');g.addColorStop(.55,'#172e39');g.addColorStop(1,'#111e31');ctx.fillStyle=g;ctx.fillRect(-10,-10,vw+20,vh+20);
-let left=cam.x-vw/2,top=cam.y-vh/2;
-ctx.strokeStyle='#b8d7cf0a';ctx.lineWidth=1;let grid=80,sx=(-left)%grid,sy=(-top)%grid;for(let x=sx;x<vw;x+=grid){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,vh);ctx.stroke()}for(let y=sy;y<vh;y+=grid){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(vw,y);ctx.stroke()}
-for(let d of decor){let x=((d.x-left+2200)%2200),y=((d.y-top+1800)%1800);if(x>vw+15||y>vh+15)continue;ctx.save();ctx.translate(x,y);ctx.rotate(d.rot);if(d.type==='grass'){ctx.strokeStyle='#92b99b35';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,4);ctx.quadraticCurveTo(-5,-4,-3,-8);ctx.moveTo(0,4);ctx.quadraticCurveTo(6,-3,7,-7);ctx.stroke()}else{ctx.fillStyle='#8ca9a51c';ctx.beginPath();ctx.ellipse(0,0,d.r*1.5,d.r,0,0,6.28);ctx.fill()}ctx.restore()}
-function pos(o){return {x:o.x-left,y:o.y-top}}
-for(let i=0;i<12;i++){let x=(i*237-left*.23)% (vw+80);if(x<0)x+=vw+80;let y=(i*131-top*.21)%(vh+80);if(y<0)y+=vh+80;ctx.fillStyle='#91d6d522';ctx.beginPath();ctx.arc(x,y,rand(1,2),0,6.28);ctx.fill()}
-for(let o of orbs){let p=pos(o);ctx.save();ctx.shadowBlur=14;ctx.shadowColor='#f7d78a';ctx.fillStyle='#f7d78a';ctx.beginPath();ctx.arc(p.x,p.y,5,0,6.28);ctx.fill();ctx.restore()}
-for(let e of enemies){let p=pos(e),bossE=e.type==='boss',col=bossE?'#a85e8e':e.type==='brute'?'#bd795f':e.type==='wisp'?'#7e9de0':'#8a9c83';ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=bossE?26:12;ctx.shadowColor=col;ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,e.r*.8,e.r*1.2,e.r*.55,0,0,6.28);ctx.fill();let grad=ctx.createRadialGradient(-e.r*.35,-e.r*.4,2,0,0,e.r*1.2);grad.addColorStop(0,e.flash?'#fff':col);grad.addColorStop(1,'#20253c');ctx.fillStyle=grad;ctx.beginPath();ctx.arc(0,0,e.r,0,6.28);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#ffdfc2';ctx.beginPath();ctx.arc(-e.r*.32,-2,2.5,0,6.28);ctx.arc(e.r*.32,-2,2.5,0,6.28);ctx.fill();ctx.fillStyle='#242238';ctx.beginPath();ctx.arc(-e.r*.32,-2,1,0,6.28);ctx.arc(e.r*.32,-2,1,0,6.28);ctx.fill();ctx.fillStyle='#080d19aa';ctx.fillRect(-e.r,-e.r-10,e.r*2,3);ctx.fillStyle='#ed8497';ctx.fillRect(-e.r,-e.r-10,e.r*2*clamp(e.hp/e.max,0,1),3);ctx.restore()}
-let p=pos(S);ctx.save();ctx.translate(p.x,p.y);ctx.shadowBlur=24;ctx.shadowColor=invul>0?'#ff9bb0':'#8bdfff';ctx.globalAlpha=invul>0&&Math.floor(elapsed*20)%2===0?.45:1;ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(0,12,13,7,0,0,6.28);ctx.fill();let body=ctx.createRadialGradient(-5,-7,2,0,0,17);body.addColorStop(0,'#fff4cb');body.addColorStop(.35,'#8fd5e8');body.addColorStop(1,'#416c9c');ctx.fillStyle=body;ctx.beginPath();ctx.arc(0,0,13,0,6.28);ctx.fill();ctx.strokeStyle='#e6faff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,9);ctx.lineTo(-12,19);ctx.moveTo(7,9);ctx.lineTo(12,19);ctx.stroke();ctx.fillStyle='#17243d';ctx.beginPath();ctx.arc(-4,-2,1.5,0,6.28);ctx.arc(4,-2,1.5,0,6.28);ctx.fill();ctx.restore();
-for(let fx of particles){let q=pos(fx);ctx.globalAlpha=clamp(fx.life/fx.max,0,1);ctx.fillStyle=fx.color;ctx.beginPath();ctx.arc(q.x,q.y,fx.r,0,6.28);ctx.fill()}ctx.globalAlpha=1;
-let vign=ctx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.22,vw/2,vh/2,Math.max(vw,vh)*.75);vign.addColorStop(0,'#0000');vign.addColorStop(1,'#05091499');ctx.fillStyle=vign;ctx.fillRect(0,0,vw,vh);ctx.restore();requestAnimationFrame(draw)}
-function updateUI(full=true){$('wave').textContent=S.wave;$('coins').textContent=S.coins;$('best').textContent=S.best;$('heroName').textContent='星渡り Lv.'+S.level;$('hpbar').style.width=S.hp/S.maxHp*100+'%';$('hptext').textContent=Math.ceil(S.hp)+' / '+S.maxHp+' HP';$('xpbar').style.width=S.xp/needXP()*100+'%';$('xptext').textContent='EXP '+S.xp+' / '+needXP();$('mission').textContent='撃破 '+S.kills+'体 · 与ダメージ '+Math.floor(S.damage)+'\n次の階層: 敵 '+(5+Math.floor(S.wave*1.65))+'体'+(S.wave%5===0?' + 守護者':'');if(full)renderUpgrades()}
-function renderUpgrades(){let items=[['刃の研磨','攻撃力 +5',20,()=>S.atk+=5],['星衣の補強','最大HP +25 / 全回復',24,()=>{S.maxHp+=25;S.hp=S.maxHp}],['疾風の靴','移動速度 +18',22,()=>S.spd+=18],['会心の星','会心率 +4%',35,()=>S.crit+=.04]];$('upgradeList').innerHTML=items.map((u,i)=>'<div class="upgrade"><div><b>'+u[0]+'</b><small>'+u[1]+'</small></div><button data-up="'+i+'">✧ '+u[2]+'</button></div>').join('');$('upgradeList').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{let u=items[+b.dataset.up];if(S.coins<u[2]){toast('星貨が足りない');return}S.coins-=u[2];u[3]();toast(u[0]+' を獲得');updateUI();save()})}
-$('heal').onclick=()=>{if(S.potions<=0||S.hp===S.maxHp){toast(S.potions<=0?'回復薬がない':'HPは満タン');return}S.potions--;S.hp=Math.min(S.maxHp,S.hp+45);toast('回復薬を使用');updateUI();$('heal').textContent='✚ 回復薬 ('+S.potions+')';save()};
-$('save').onclick=()=>{save();toast('旅の記録を保存した')};
-document.querySelectorAll('[data-dir]').forEach(b=>{let k={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight'}[b.dataset.dir];b.onpointerdown=e=>{e.preventDefault();keys[k]=true;b.setPointerCapture(e.pointerId)};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
-$('attack').onclick=attack;$('dash').onclick=dash;
-cv.addEventListener('pointerdown',e=>{pointer.down=true;let r=cv.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;attack()});
-addEventListener('pointerup',()=>pointer.down=false);
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.key==='j'||e.key==='J')attack();if(e.key===' '||e.key==='Shift')dash()},{passive:false});addEventListener('keyup',e=>keys[e.key]=false);
-$('start').onclick=()=>{ $('overlay').classList.remove('show');if(mode==='clear'){nextWave()}else{if(mode==='dead'){S.hp=S.maxHp;S.wave=1;S.xp=0;S.kills=0;S.damage=0;S.potions=Math.max(3,S.potions);S.x=0;S.y=0;save()}beginWave()}};
-load();S.hp=clamp(S.hp,1,S.maxHp);updateUI();$('best').textContent=S.best;
-function frame(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;update(dt);requestAnimationFrame(frame)}requestAnimationFrame(frame);requestAnimationFrame(draw);addEventListener('beforeunload',save);setInterval(save,15000);
+(()=>{
+'use strict';
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const TW=56,TH=28,WORLD=64;
+const costs={cabin:{wood:12,stone:4,label:'小さな家'},camp:{wood:5,stone:3,label:'たき火'},farm:{wood:3,fiber:4,label:'畑'},wall:{wood:2,label:'木の柵'},tower:{wood:10,stone:8,label:'見張り台'},lamp:{wood:2,stone:1,label:'ランプ'}};
+let state={x:32,y:32,level:1,xp:0,hp:100,maxHp:100,wood:8,stone:5,fiber:4,berry:2,coin:0,day:1,minute:480,buildings:[],gathered:0,explored:[],selected:null,walkTarget:null};
+let keys={},cam={x:0,y:0},last=0,toastTimer=0,move={x:0,y:0},touching=false;
+const saveKey='astra_frontier_save_v1';
+function hash(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
+function terrain(x,y){let h=hash(x,y);if(h<.07)return 'water';if(h<.13)return 'sand';return h>.94?'flower':'grass'}
+function resourceAt(x,y){let h=hash(x+321,y-91);if(terrain(x,y)==='grass'&&h>.84)return h>.95?'rock':'tree';if(terrain(x,y)==='grass'&&h<.07)return 'berry';return null}
+function key(x,y){return x+','+y}
+function occupied(x,y){return state.buildings.some(b=>b.x===x&&b.y===y)}
+function screen(x,y,z=0){return {x:(x-y)*TW/2-cam.x,y:(x+y)*TH/2-cam.y-z}}
+function resize(){let r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function sync(){
+ $('level').textContent=state.level;$('xp').textContent=state.xp+' / '+(state.level*30);$('hp').textContent=Math.ceil(state.hp)+' / '+state.maxHp;
+ for(let k of ['wood','stone','fiber','berry','coin'])$(k).textContent=state[k];
+ $('day').textContent='DAY '+state.day;$('clock').textContent=String(Math.floor(state.minute/60)%24).padStart(2,'0')+':'+String(state.minute%60).padStart(2,'0');
+ $('builtCount').textContent=state.buildings.length;$('gatherCount').textContent=state.gathered;
+ $('explored').textContent=Math.min(100,Math.floor(state.explored.length/900*100))+'%';
+ $('selectedBuild').textContent=state.selected?costs[state.selected].label:'なし';
+ document.querySelectorAll('[data-build]').forEach(b=>b.classList.toggle('selected',b.dataset.build===state.selected));
+}
+function persist(){try{localStorage.setItem(saveKey,JSON.stringify(state));$('saveState').textContent='● 保存済み'}catch(e){$('saveState').textContent='保存不可'}}
+function load(){try{let s=JSON.parse(localStorage.getItem(saveKey)||'null');if(s&&s.buildings&&s.x!==undefined)state={...state,...s};}catch(e){}sync()}
+function gainXp(n){state.xp+=n;while(state.xp>=state.level*30){state.xp-=state.level*30;state.level++;state.maxHp+=8;state.hp=state.maxHp;toast('レベルアップ！ Lv.'+state.level)}}
+function canPay(c){return Object.entries(c).filter(([k])=>k!=='label').every(([k,v])=>state[k]>=v)}
+function pay(c){for(let [k,v] of Object.entries(c))if(k!=='label')state[k]-=v}
+function chooseBuild(t){state.selected=t;state.walkTarget=null;sync();toast(costs[t].label+'を選択。建てたい場所をタップ！')}
+document.querySelectorAll('[data-build]').forEach(b=>b.onclick=()=>chooseBuild(b.dataset.build));
+$('cancelBuild').onclick=()=>{state.selected=null;sync()};
+function buildAt(x,y){
+ if(!state.selected)return;
+ let t=state.selected,c=costs[t];
+ if(x<1||y<1||x>=WORLD-1||y>=WORLD-1||terrain(x,y)==='water'||occupied(x,y)||resourceAt(x,y)){toast('ここには建てられない');return}
+ if(!canPay(c)){toast('素材が足りない！');return}
+ pay(c);state.buildings.push({x,y,type:t,age:0});state.selected=null;gainXp(8);sync();persist();toast(c.label+'を建築した！')
+}
+function nearestResource(){
+ let best=null,dist=99;
+ for(let y=Math.floor(state.y)-3;y<=Math.floor(state.y)+3;y++)for(let x=Math.floor(state.x)-3;x<=Math.floor(state.x)+3;x++){
+  let t=resourceAt(x,y),d=Math.hypot(x+.5-state.x,y+.5-state.y);
+  if(t&&d<dist){dist=d;best={x,y,type:t}}
+ }
+ return dist<2.2?best:null
+}
+function gather(){
+ let r=nearestResource();if(!r){toast('近くに採集できるものがない');return}
+ if(r.type==='tree'){state.wood+=3;state.fiber+=1;toast('木材 +3 / 草花 +1')}
+ if(r.type==='rock'){state.stone+=3;toast('石材 +3')}
+ if(r.type==='berry'){state.berry+=2;toast('木の実 +2')}
+ state.gathered++;gainXp(3);sync();persist()
+}
+function interact(){if(state.selected){buildAt(Math.round(state.x),Math.round(state.y));return}gather()}
+function movePlayer(dx,dy,dt){
+ let speed=4.2*dt, nx=state.x+dx*speed,ny=state.y+dy*speed;
+ const blocked=(x,y)=>x<1||y<1||x>WORLD-2||y>WORLD-2||terrain(Math.floor(x),Math.floor(y))==='water'||occupied(Math.floor(x),Math.floor(y));
+ if(!blocked(nx,state.y))state.x=nx;
+ if(!blocked(state.x,ny))state.y=ny;
+}
+function drawDiamond(x,y,color,edge){let p=screen(x,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW/2,p.y+TH/2);ctx.lineTo(p.x,p.y+TH);ctx.lineTo(p.x-TW/2,p.y+TH/2);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.6;ctx.stroke()}}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function drawTree(x,y,type){
+ let p=screen(x+.5,y+.5);ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle='#102b22aa';ctx.beginPath();ctx.ellipse(0,5,17,7,0,0,Math.PI*2);ctx.fill();
+ if(type==='rock'){poly([{x:-11,y:0},{x:-8,y:-14},{x:1,y:-20},{x:13,y:-10},{x:11,y:0}], '#82918a','#c2c9b8');poly([{x:-8,y:-14},{x:1,y:-20},{x:13,y:-10},{x:2,y:-7}], '#b1b8a6');}
+ else{ctx.fillStyle='#76533a';ctx.fillRect(-3,-22,6,24);ctx.fillStyle=type==='berry'?'#4d8050':'#286b48';ctx.beginPath();ctx.arc(-3,-28,12,0,Math.PI*2);ctx.arc(6,-32,12,0,Math.PI*2);ctx.arc(0,-40,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#73a76a';ctx.beginPath();ctx.arc(-4,-37,5,0,Math.PI*2);ctx.fill();if(type==='berry'){ctx.fillStyle='#d95d55';ctx.beginPath();ctx.arc(6,-30,2.5,0,7);ctx.arc(-4,-26,2,0,7);ctx.fill()}}
+ ctx.restore()
+}
+function drawBuilding(b){
+ let p=screen(b.x+.5,b.y+.5);ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle='#071a18aa';ctx.beginPath();ctx.ellipse(0,7,25,11,0,0,7);ctx.fill();
+ if(b.type==='cabin'){
+  poly([{x:-19,y:-3},{x:0,y:8},{x:20,y:-3},{x:0,y:-14}],'#8d6844','#d4b17a');
+  poly([{x:-19,y:-3},{x:0,y:-14},{x:0,y:-43},{x:-19,y:-31}],'#b98758','#e4c28a');
+  poly([{x:0,y:-14},{x:20,y:-3},{x:20,y:-31},{x:0,y:-43}],'#80573c','#c99a65');
+  poly([{x:-24,y:-31},{x:0,y:-55},{x:24,y:-31},{x:0,y:-17}],'#9c5945','#e4a47a');
+  poly([{x:-24,y:-31},{x:0,y:-55},{x:0,y:-47},{x:-24,y:-24}],'#d18a65');
+  ctx.fillStyle='#302a28';ctx.fillRect(-7,-27,8,14);ctx.fillStyle='#f5d38a';ctx.fillRect(8,-29,6,7)
+ }else if(b.type==='camp'){
+  ctx.strokeStyle='#d8a56a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-12,0);ctx.lineTo(12,-8);ctx.moveTo(-10,-8);ctx.lineTo(10,0);ctx.stroke();ctx.fillStyle='#ff9e42';ctx.beginPath();ctx.moveTo(0,-5);ctx.quadraticCurveTo(-12,-20,0,-29);ctx.quadraticCurveTo(14,-17,0,-5);ctx.fill();ctx.fillStyle='#ffe8a0';ctx.beginPath();ctx.arc(0,-14,4,0,7);ctx.fill()
+ }else if(b.type==='farm'){
+  ctx.strokeStyle='#8b6745';ctx.lineWidth=4;ctx.strokeRect(-17,-7,34,10);for(let i=-10;i<=10;i+=10){ctx.strokeStyle='#83b96a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(i,-4);ctx.lineTo(i-2,-18);ctx.moveTo(i,-4);ctx.lineTo(i+5,-15);ctx.stroke()}
+ }else if(b.type==='wall'){
+  ctx.fillStyle='#9b704b';ctx.fillRect(-18,-16,36,17);for(let i=-14;i<=14;i+=9){ctx.fillStyle='#c29460';ctx.fillRect(i,-21,5,22)}
+ }else if(b.type==='tower'){
+  poly([{x:-14,y:0},{x:0,y:8},{x:15,y:0},{x:0,y:-8}],'#9d7950');ctx.fillStyle='#a9794e';ctx.fillRect(-10,-37,20,37);poly([{x:-15,y:-37},{x:0,y:-48},{x:15,y:-37},{x:0,y:-27}],'#d1a26a');ctx.fillStyle='#e7d4a0';ctx.fillRect(-2,-31,4,8)
+ }else if(b.type==='lamp'){
+  ctx.strokeStyle='#74533a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,2);ctx.lineTo(0,-28);ctx.stroke();ctx.fillStyle='#ffdf8a';ctx.shadowColor='#ffd66b';ctx.shadowBlur=18;ctx.fillRect(-5,-32,10,10);ctx.shadowBlur=0
+ }
+ ctx.restore()
+}
+function drawPlayer(){
+ let p=screen(state.x,state.y);ctx.save();ctx.translate(p.x,p.y);
+ ctx.fillStyle='#06171588';ctx.beginPath();ctx.ellipse(0,5,11,5,0,0,7);ctx.fill();
+ ctx.fillStyle='#263b56';ctx.fillRect(-7,-21,14,18);ctx.fillStyle='#e7bc91';ctx.beginPath();ctx.arc(0,-27,7,0,7);ctx.fill();
+ ctx.fillStyle='#e8dfc7';ctx.beginPath();ctx.moveTo(-8,-31);ctx.lineTo(-5,-39);ctx.lineTo(5,-39);ctx.lineTo(9,-30);ctx.fill();
+ ctx.fillStyle='#d5a75f';ctx.fillRect(-5,-7,4,8);ctx.fillRect(2,-7,4,8);
+ ctx.restore()
+}
+function draw(){
+ let r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);
+ let target=screen(state.x,state.y);cam.x=target.x-w/2;cam.y=target.y-h/2;
+ let cx=state.x,cy=state.y,range=Math.ceil((w+h)/TW)+4;
+ let minX=Math.max(0,Math.floor(cx-range/2)),maxX=Math.min(WORLD,Math.ceil(cx+range/2)),minY=Math.max(0,Math.floor(cy-range/2)),maxY=Math.min(WORLD,Math.ceil(cy+range/2));
+ for(let sum=minX+minY;sum<=maxX+maxY;sum++)for(let x=minX;x<=maxX;x++){let y=sum-x;if(y<minY||y>maxY)continue;
+  let t=terrain(x,y),c=t==='water'?'#285b61':t==='sand'?'#b8a06b':t==='flower'?'#4b8051':'#3e7954';
+  if(t==='grass'&&hash(x*2,y*3)>.5)c='#427d57';drawDiamond(x,y,c,'#ffffff09');
+  if(t==='water'){let p=screen(x+.5,y+.5);ctx.strokeStyle='#8ccac055';ctx.beginPath();ctx.moveTo(p.x-8,p.y+13);ctx.lineTo(p.x+6,p.y+18);ctx.stroke()}
+  if(t==='flower'){let p=screen(x+.5,y+.5);ctx.fillStyle='#e6d48c';ctx.beginPath();ctx.arc(p.x+7,p.y+12,2,0,7);ctx.fill()}
+  if(!state.explored.includes(key(x,y))&&Math.hypot(x-state.x,y-state.y)<12)state.explored.push(key(x,y));
+ }
+ let objects=[];
+ for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){let res=resourceAt(x,y);if(res&&!occupied(x,y))objects.push({sort:x+y+.35,fn:()=>drawTree(x,y,res)});let b=state.buildings.find(q=>q.x===x&&q.y===y);if(b)objects.push({sort:x+y+.8,fn:()=>drawBuilding(b)})}
+ objects.push({sort:state.x+state.y+.7,fn:drawPlayer});objects.sort((a,b)=>a.sort-b.sort).forEach(o=>o.fn());
+ if(state.selected){let gx=Math.round(state.x),gy=Math.round(state.y),p=screen(gx,gy);ctx.strokeStyle='#ffe28b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW/2,p.y+TH/2);ctx.lineTo(p.x,p.y+TH);ctx.lineTo(p.x-TW/2,p.y+TH/2);ctx.closePath();ctx.stroke()}
+ let dark=(Math.cos((state.minute/1440)*Math.PI*2-Math.PI)+1)/2*.56;let alpha=Math.max(0,(dark-.15)*.65);if(alpha>0){ctx.fillStyle='rgba(9,19,40,'+alpha+')';ctx.fillRect(0,0,w,h)}
+}
+function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;
+ let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+move.x,dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+move.y;
+ let l=Math.hypot(dx,dy);if(l>0){dx/=l;dy/=l;movePlayer(dx,dy,dt);state.minute=(state.minute+dt*5)%1440}
+ if(state.walkTarget){let tx=state.walkTarget.x+.5-state.x,ty=state.walkTarget.y+.5-state.y;if(Math.hypot(tx,ty)<.25)state.walkTarget=null;else{let ll=Math.hypot(tx,ty);movePlayer(tx/ll,ty/ll,dt)}}
+ draw();requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop);
+window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='e'||k==='f')interact();if(k==='escape'){state.selected=null;sync()}});
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+canvas.addEventListener('pointerdown',e=>{
+ let r=canvas.getBoundingClientRect(),sx=e.clientX-r.left+cam.x,sy=e.clientY-r.top+cam.y;
+ let wx=(sx/TW+sy/TH),wy=(sy/TH-sx/TW);wx/=1;wy/=1;
+ let x=Math.floor(wx),y=Math.floor(wy);
+ if(state.selected){buildAt(x,y);return}
+ if(Math.hypot(x+.5-state.x,y+.5-state.y)<2.3){gather();return}
+ state.walkTarget={x,y};
+});
+function bindPad(id,x,y){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);move[x]=1;move[y]=1});el.addEventListener('pointerup',()=>{move[x]=0;move[y]=0});el.addEventListener('pointercancel',()=>{move[x]=0;move[y]=0})}
+const padMap={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+for(let [id,v] of Object.entries(padMap)){$(id).addEventListener('pointerdown',e=>{e.preventDefault();move.x=v[0];move.y=v[1]});$(id).addEventListener('pointerup',()=>{move.x=0;move.y=0});$(id).addEventListener('pointercancel',()=>{move.x=0;move.y=0})}
+$('gatherTouch').onclick=interact;$('buildTouch').onclick=()=>{document.getElementById('buildList').scrollIntoView({behavior:'smooth',block:'nearest'});toast('建築したい建物を選んでね')};
+$('save').onclick=()=>{persist();toast('世界を保存した！')};
+$('newDay').onclick=()=>{state.day++;state.minute=480;state.hp=state.maxHp;for(let b of state.buildings)if(b.type==='farm'){state.fiber+=2;state.berry+=1}sync();persist();toast('朝になった。畑から収穫した！')};
+$('export').onclick=()=>{let data=btoa(unescape(encodeURIComponent(JSON.stringify(state))));let a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(state));a.download='astra-garden-save.json';a.click();toast('セーブデータを書き出した')};
+$('reset').onclick=()=>{if(confirm('今の世界を消して最初から始める？')){localStorage.removeItem(saveKey);state={x:32,y:32,level:1,xp:0,hp:100,maxHp:100,wood:8,stone:5,fiber:4,berry:2,coin:0,day:1,minute:480,buildings:[],gathered:0,explored:[],selected:null,walkTarget:null};sync();persist();toast('新しい世界を作った！')}};
+window.addEventListener('beforeunload',persist);setInterval(persist,15000);load();sync();
 })();
-</script></body></html>
+</script>
+</body>
+</html>
