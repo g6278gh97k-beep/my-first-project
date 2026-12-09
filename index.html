@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#101a27">
-<title>ASTRA GARDEN - FRONTIER</title>
+<title>ASTRA GARDEN - FRONTIER 3RD PERSON</title>
 <style>
 :root{color-scheme:dark;--ink:#f3f5e9;--muted:#b8c7b5;--gold:#f4d58a;--panel:#14251feF;--line:#ffffff25}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a20;color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;touch-action:none}
@@ -49,7 +49,7 @@ button:disabled{opacity:.35}
 <body>
 <div id="app">
 <header>
- <div class="brand">ASTRA GARDEN <small>FRONTIER · BUILD YOUR WORLD</small></div>
+ <div class="brand">ASTRA GARDEN <small>FRONTIER · THIRD-PERSON BUILDING RPG</small></div>
  <div class="stats"><span class="chip" id="day">DAY 1</span><span class="chip" id="weather">☀ 晴れ</span><span class="chip" id="saveState">● 保存済み</span></div>
 </header>
 <main>
@@ -119,15 +119,21 @@ const canvas=document.getElementById('c'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 const TW=56,TH=28,WORLD=64;
 const costs={cabin:{wood:12,stone:4,label:'小さな家'},camp:{wood:5,stone:3,label:'たき火'},farm:{wood:3,fiber:4,label:'畑'},wall:{wood:2,label:'木の柵'},tower:{wood:10,stone:8,label:'見張り台'},lamp:{wood:2,stone:1,label:'ランプ'}};
-let state={x:32,y:32,level:1,xp:0,hp:100,maxHp:100,wood:8,stone:5,fiber:4,berry:2,coin:0,day:1,minute:480,buildings:[],gathered:0,explored:[],selected:null,walkTarget:null};
-let keys={},cam={x:0,y:0},last=0,toastTimer=0,move={x:0,y:0},touching=false;
+let state={x:32,y:32,facing:0,level:1,xp:0,hp:100,maxHp:100,wood:8,stone:5,fiber:4,berry:2,coin:0,day:1,minute:480,buildings:[],gathered:0,explored:[],selected:null,walkTarget:null};
+let keys={},cam={w:0,h:0,yaw:0},last=0,toastTimer=0,move={x:0,y:0},touching=false;
 const saveKey='astra_frontier_save_v1';
 function hash(x,y){let n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)}
 function terrain(x,y){let h=hash(x,y);if(h<.07)return 'water';if(h<.13)return 'sand';return h>.94?'flower':'grass'}
 function resourceAt(x,y){let h=hash(x+321,y-91);if(terrain(x,y)==='grass'&&h>.84)return h>.95?'rock':'tree';if(terrain(x,y)==='grass'&&h<.07)return 'berry';return null}
 function key(x,y){return x+','+y}
 function occupied(x,y){return state.buildings.some(b=>b.x===x&&b.y===y)}
-function screen(x,y,z=0){return {x:(x-y)*TW/2-cam.x,y:(x+y)*TH/2-cam.y-z}}
+function screen(x,y,z=0){
+ let rx=x-state.x,ry=y-state.y,a=cam.yaw||0;
+ let side=rx*Math.cos(a)-ry*Math.sin(a),forward=rx*Math.sin(a)+ry*Math.cos(a);
+ let depth=forward+8, focal=Math.max(250,cam.h*.95),scale=8/depth;
+ if(depth<=.65)return {x:-9999,y:-9999,scale:0,depth};
+ return {x:cam.w/2+side*focal/depth,y:cam.h*.22+focal*4.9/depth-z*scale,scale,depth};
+}
 function resize(){let r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.6);canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(resize).observe(canvas);resize();
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),1700)}
@@ -172,22 +178,28 @@ function gather(){
 }
 function interact(){if(state.selected){buildAt(Math.round(state.x),Math.round(state.y));return}gather()}
 function movePlayer(dx,dy,dt){
+ if(Math.hypot(dx,dy)>.01)state.facing=Math.atan2(dx,dy);
  let speed=4.2*dt, nx=state.x+dx*speed,ny=state.y+dy*speed;
  const blocked=(x,y)=>x<1||y<1||x>WORLD-2||y>WORLD-2||terrain(Math.floor(x),Math.floor(y))==='water'||occupied(Math.floor(x),Math.floor(y));
  if(!blocked(nx,state.y))state.x=nx;
  if(!blocked(state.x,ny))state.y=ny;
 }
-function drawDiamond(x,y,color,edge){let p=screen(x,y);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW/2,p.y+TH/2);ctx.lineTo(p.x,p.y+TH);ctx.lineTo(p.x-TW/2,p.y+TH/2);ctx.closePath();ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.6;ctx.stroke()}}
+function drawDiamond(x,y,color,edge){
+ let pts=[screen(x,y),screen(x+1,y),screen(x+1,y+1),screen(x,y+1)];
+ if(pts.some(p=>p.scale===0))return;
+ ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
+ ctx.fillStyle=color;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.7;ctx.stroke()}
+}
 function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
 function drawTree(x,y,type){
- let p=screen(x+.5,y+.5);ctx.save();ctx.translate(p.x,p.y);
+ let p=screen(x+.5,y+.5);if(!p.scale)return;ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.scale,p.scale);
  ctx.fillStyle='#102b22aa';ctx.beginPath();ctx.ellipse(0,5,17,7,0,0,Math.PI*2);ctx.fill();
  if(type==='rock'){poly([{x:-11,y:0},{x:-8,y:-14},{x:1,y:-20},{x:13,y:-10},{x:11,y:0}], '#82918a','#c2c9b8');poly([{x:-8,y:-14},{x:1,y:-20},{x:13,y:-10},{x:2,y:-7}], '#b1b8a6');}
  else{ctx.fillStyle='#76533a';ctx.fillRect(-3,-22,6,24);ctx.fillStyle=type==='berry'?'#4d8050':'#286b48';ctx.beginPath();ctx.arc(-3,-28,12,0,Math.PI*2);ctx.arc(6,-32,12,0,Math.PI*2);ctx.arc(0,-40,10,0,Math.PI*2);ctx.fill();ctx.fillStyle='#73a76a';ctx.beginPath();ctx.arc(-4,-37,5,0,Math.PI*2);ctx.fill();if(type==='berry'){ctx.fillStyle='#d95d55';ctx.beginPath();ctx.arc(6,-30,2.5,0,7);ctx.arc(-4,-26,2,0,7);ctx.fill()}}
  ctx.restore()
 }
 function drawBuilding(b){
- let p=screen(b.x+.5,b.y+.5);ctx.save();ctx.translate(p.x,p.y);
+ let p=screen(b.x+.5,b.y+.5);if(!p.scale)return;ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.scale,p.scale);
  ctx.fillStyle='#071a18aa';ctx.beginPath();ctx.ellipse(0,7,25,11,0,0,7);ctx.fill();
  if(b.type==='cabin'){
   poly([{x:-19,y:-3},{x:0,y:8},{x:20,y:-3},{x:0,y:-14}],'#8d6844','#d4b17a');
@@ -211,29 +223,52 @@ function drawBuilding(b){
 }
 function drawPlayer(){
  let p=screen(state.x,state.y);ctx.save();ctx.translate(p.x,p.y);
- ctx.fillStyle='#06171588';ctx.beginPath();ctx.ellipse(0,5,11,5,0,0,7);ctx.fill();
- ctx.fillStyle='#263b56';ctx.fillRect(-7,-21,14,18);ctx.fillStyle='#e7bc91';ctx.beginPath();ctx.arc(0,-27,7,0,7);ctx.fill();
- ctx.fillStyle='#e8dfc7';ctx.beginPath();ctx.moveTo(-8,-31);ctx.lineTo(-5,-39);ctx.lineTo(5,-39);ctx.lineTo(9,-30);ctx.fill();
- ctx.fillStyle='#d5a75f';ctx.fillRect(-5,-7,4,8);ctx.fillRect(2,-7,4,8);
+ // 画面手前から冒険者の背中を見る三人称カメラ
+ ctx.fillStyle='#06171599';ctx.beginPath();ctx.ellipse(0,5,15,7,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#263b56';ctx.beginPath();ctx.moveTo(-10,-8);ctx.lineTo(-9,-34);ctx.quadraticCurveTo(0,-40,9,-34);ctx.lineTo(10,-8);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#b98b5e';ctx.fillRect(-8,-13,5,13);ctx.fillRect(3,-13,5,13);
+ ctx.fillStyle='#6f513d';ctx.fillRect(-8,-33,16,12);ctx.fillStyle='#d9bd8d';ctx.fillRect(-7,-31,14,7);
+ ctx.fillStyle='#e7bc91';ctx.beginPath();ctx.arc(0,-43,8,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#574033';ctx.beginPath();ctx.arc(0,-47,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-47,4,9);ctx.fillRect(4,-47,4,9);
+ ctx.fillStyle='#d5a75f';ctx.fillRect(-9,-5,7,5);ctx.fillRect(2,-5,7,5);
  ctx.restore()
 }
 function draw(){
- let r=canvas.getBoundingClientRect(),w=r.width,h=r.height;ctx.clearRect(0,0,w,h);
- let target=screen(state.x,state.y);cam.x=target.x-w/2;cam.y=target.y-h/2;
- let cx=state.x,cy=state.y,range=Math.ceil((w+h)/TW)+4;
- let minX=Math.max(0,Math.floor(cx-range/2)),maxX=Math.min(WORLD,Math.ceil(cx+range/2)),minY=Math.max(0,Math.floor(cy-range/2)),maxY=Math.min(WORLD,Math.ceil(cy+range/2));
- for(let sum=minX+minY;sum<=maxX+maxY;sum++)for(let x=minX;x<=maxX;x++){let y=sum-x;if(y<minY||y>maxY)continue;
-  let t=terrain(x,y),c=t==='water'?'#285b61':t==='sand'?'#b8a06b':t==='flower'?'#4b8051':'#3e7954';
-  if(t==='grass'&&hash(x*2,y*3)>.5)c='#427d57';drawDiamond(x,y,c,'#ffffff09');
-  if(t==='water'){let p=screen(x+.5,y+.5);ctx.strokeStyle='#8ccac055';ctx.beginPath();ctx.moveTo(p.x-8,p.y+13);ctx.lineTo(p.x+6,p.y+18);ctx.stroke()}
-  if(t==='flower'){let p=screen(x+.5,y+.5);ctx.fillStyle='#e6d48c';ctx.beginPath();ctx.arc(p.x+7,p.y+12,2,0,7);ctx.fill()}
+ let r=canvas.getBoundingClientRect(),w=r.width,h=r.height;cam.w=w;cam.h=h;cam.yaw=state.facing||0;
+ ctx.clearRect(0,0,w,h);
+ let sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#9bc4bd');sky.addColorStop(.22,'#d0d5ae');sky.addColorStop(.23,'#6c9a6b');sky.addColorStop(1,'#244b3b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ // 遠景の山並み
+ ctx.fillStyle='#557b68';ctx.beginPath();ctx.moveTo(0,h*.28);for(let x=0;x<=w+40;x+=40)ctx.lineTo(x,h*(.20+Math.sin(x*.013)*.035+Math.sin(x*.031)*.018));ctx.lineTo(w,h*.38);ctx.lineTo(0,h*.38);ctx.fill();
+ let range=18,minX=Math.max(0,Math.floor(state.x-range)),maxX=Math.min(WORLD-1,Math.ceil(state.x+range)),minY=Math.max(0,Math.floor(state.y-range)),maxY=Math.min(WORLD-1,Math.ceil(state.y+range));
+ let tiles=[];
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  let p=screen(x+.5,y+.5);if(p.depth>1.2&&p.depth<31)tiles.push({x,y,depth:p.depth});
+ }
+ tiles.sort((a,b)=>b.depth-a.depth);
+ for(let t of tiles){
+  let x=t.x,y=t.y,kind=terrain(x,y),color=kind==='water'?'#397d83':kind==='sand'?'#b8a06b':kind==='flower'?'#4b8051':'#3e7954';
+  if(kind==='grass'&&hash(x*2,y*3)>.5)color='#427d57';
+  drawDiamond(x,y,color,'#ffffff12');
+  let p=screen(x+.5,y+.5);
+  if(kind==='water'){ctx.strokeStyle='#a4e0d866';ctx.lineWidth=Math.max(.5,p.scale);ctx.beginPath();ctx.moveTo(p.x-7*p.scale,p.y+3*p.scale);ctx.lineTo(p.x+8*p.scale,p.y+5*p.scale);ctx.stroke()}
+  if(kind==='flower'){ctx.fillStyle='#e6d48c';ctx.beginPath();ctx.arc(p.x+5*p.scale,p.y+3*p.scale,1.8*p.scale,0,Math.PI*2);ctx.fill()}
   if(!state.explored.includes(key(x,y))&&Math.hypot(x-state.x,y-state.y)<12)state.explored.push(key(x,y));
  }
  let objects=[];
- for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){let res=resourceAt(x,y);if(res&&!occupied(x,y))objects.push({sort:x+y+.35,fn:()=>drawTree(x,y,res)});let b=state.buildings.find(q=>q.x===x&&q.y===y);if(b)objects.push({sort:x+y+.8,fn:()=>drawBuilding(b)})}
- objects.push({sort:state.x+state.y+.7,fn:drawPlayer});objects.sort((a,b)=>a.sort-b.sort).forEach(o=>o.fn());
- if(state.selected){let gx=Math.round(state.x),gy=Math.round(state.y),p=screen(gx,gy);ctx.strokeStyle='#ffe28b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+TW/2,p.y+TH/2);ctx.lineTo(p.x,p.y+TH);ctx.lineTo(p.x-TW/2,p.y+TH/2);ctx.closePath();ctx.stroke()}
- let dark=(Math.cos((state.minute/1440)*Math.PI*2-Math.PI)+1)/2*.56;let alpha=Math.max(0,(dark-.15)*.65);if(alpha>0){ctx.fillStyle='rgba(9,19,40,'+alpha+')';ctx.fillRect(0,0,w,h)}
+ for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){
+  let res=resourceAt(x,y),b=state.buildings.find(q=>q.x===x&&q.y===y);
+  if(res&&!occupied(x,y)){let p=screen(x+.5,y+.5);if(p.depth>1.5&&p.depth<28)objects.push({depth:p.depth,fn:()=>drawTree(x,y,res)})}
+  if(b){let p=screen(x+.5,y+.5);if(p.depth>1.5&&p.depth<28)objects.push({depth:p.depth,fn:()=>drawBuilding(b)})}
+ }
+ objects.push({depth:8,fn:drawPlayer});objects.sort((a,b)=>b.depth-a.depth).forEach(o=>o.fn());
+ if(state.selected){
+  let gx=Math.round(state.x),gy=Math.round(state.y),p=screen(gx+.5,gy+.5);
+  if(p.scale){ctx.strokeStyle='#ffe28b';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,p.y,18*p.scale,9*p.scale,0,0,Math.PI*2);ctx.stroke()}
+ }
+ let dark=(Math.cos((state.minute/1440)*Math.PI*2-Math.PI)+1)/2*.56,alpha=Math.max(0,(dark-.15)*.65);
+ if(alpha>0){ctx.fillStyle='rgba(9,19,40,'+alpha+')';ctx.fillRect(0,0,w,h)}
+ // 操作ヒント
+ ctx.fillStyle='#ffffffaa';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText('背後視点 · 移動方向にカメラが追従',w/2,h-12);
 }
 function loop(ts){let dt=Math.min((ts-last)/1000||0,.04);last=ts;
  let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+move.x,dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+move.y;
@@ -245,9 +280,13 @@ requestAnimationFrame(loop);
 window.addEventListener('keydown',e=>{let k=e.key.toLowerCase();keys[k]=true;if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();if(k==='e'||k==='f')interact();if(k==='escape'){state.selected=null;sync()}});
 window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 canvas.addEventListener('pointerdown',e=>{
- let r=canvas.getBoundingClientRect(),sx=e.clientX-r.left+cam.x,sy=e.clientY-r.top+cam.y;
- let wx=(sx/TW+sy/TH),wy=(sy/TH-sx/TW);wx/=1;wy/=1;
+ let r=canvas.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+ let horizon=r.height*.22,focal=Math.max(250,r.height*.95);
+ if(sy<=horizon+3)return;
+ let depth=focal*4.9/(sy-horizon),forward=depth-8,side=(sx-r.width/2)*depth/focal,a=state.facing||0;
+ let wx=state.x+side*Math.cos(a)+forward*Math.sin(a),wy=state.y-side*Math.sin(a)+forward*Math.cos(a);
  let x=Math.floor(wx),y=Math.floor(wy);
+ if(x<0||y<0||x>=WORLD||y>=WORLD)return;
  if(state.selected){buildAt(x,y);return}
  if(Math.hypot(x+.5-state.x,y+.5-state.y)<2.3){gather();return}
  state.walkTarget={x,y};
