@@ -51,8 +51,9 @@ function attack(){if(player.attack>0)return;player.attack=.28;let hit=0;for(let 
 function jump(){if(player.z===0){player.vz=7.2}}
 function dash(){if(player.stamina>=22){player.stamina-=22;let a=player.face;player.x+=Math.sin(a)*1.4;player.y+=Math.cos(a)*1.4;toast('ダッシュ！')}}
 function loop(ts){let dt=Math.min((ts-last)/1000||0,.035);last=ts;update(dt);draw();autosave+=dt;if(autosave>12){save();autosave=0}requestAnimationFrame(loop)}
-window.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='escape'){toggleMap(false);return}if(k==='m'){toggleMap(!$('mapOverlay').classList.contains('open'));e.preventDefault();return}keys[k]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(k==='e')interact();if(k===' '){jump()}if(k==='j'||k==='f')attack();if(k==='Shift'){}});
-window.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+document.addEventListener('keydown',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='escape'){toggleMap(false);return}if(k==='m'){toggleMap(!$('mapOverlay').classList.contains('open'));e.preventDefault();return}keys[k]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(k==='e')interact();if(k===' '){jump()}if(k==='j'||k==='f')attack();if(k==='Shift'){}});
+document.addEventListener('keyup',e=>{let k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+window.addEventListener('blur',()=>{for(let k in keys)keys[k]=false});
 let pointerStart=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId};drag={x:e.clientX,y:e.clientY};});cv.addEventListener('pointermove',e=>{if(!drag||!pointerStart)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;camera.targetYaw-=dx*.008;camera.pitch=Math.max(.15,Math.min(.9,camera.pitch+dy*.001));drag={x:e.clientX,y:e.clientY}});function endDrag(){drag=null;pointerStart=null}cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 $('mapOverlay').addEventListener('click',e=>{if(e.target===$('mapOverlay'))toggleMap(false)});
 if(!load())fresh();sync();save();requestAnimationFrame(loop);
